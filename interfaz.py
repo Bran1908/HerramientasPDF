@@ -9,7 +9,7 @@ class App(ctk.CTk):
         self.ruta_pdf= ""
 
         self.title("Separador de PDF")
-        self.geometry("600x350")
+        self.geometry("600x400")
 
         titulo= ctk.CTkLabel(
             self,
@@ -78,25 +78,20 @@ class App(ctk.CTk):
 
             print("Ruta seleccionada:", self.ruta_pdf)
 
-
             carpeta = crear_carpeta_salida(self.ruta_pdf)
-            
-            separar_pdf(
+
+            resultado, mensaje = separar_pdf(
                 self.ruta_pdf,
                 carpeta
             )
 
-            print("Proceso terminado")
-
             self.estado_label.configure(
-                text="PDF separado correctamente"
+                text=mensaje
             )
 
         else:
             print("No hay PDF seleccionado")
-            
+
             self.estado_label.configure(
                 text="Selecciona un PDF primero"
             )
-
-

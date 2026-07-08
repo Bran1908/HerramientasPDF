@@ -18,21 +18,29 @@ def crear_carpeta_salida(ruta_pdf):
 
 def separar_pdf(ruta_pdf,carpeta_salida):
 
-    if not os.path.exists(carpeta_salida):
-        os.makedirs(carpeta_salida)
+    try:
 
-    lector = PdfReader(ruta_pdf)
-    nombre_base = os.path.splitext(
-    os.path.basename(ruta_pdf)
-)[0]
+        if not os.path.exists(carpeta_salida):
+            os.makedirs(carpeta_salida)
 
-    for numero,pagina in enumerate(lector.pages,start=1):
-        escritor = PdfWriter()
-        escritor.add_page(pagina)
+        lector = PdfReader(ruta_pdf)
+        nombre_base = os.path.splitext(
+        os.path.basename(ruta_pdf)
+    )[0]
 
-        nombre_archivo=(
-            f"{carpeta_salida}/{nombre_base}_{numero:03}.pdf"
-        )
+        for numero,pagina in enumerate(lector.pages,start=1):
+            escritor = PdfWriter()
+            escritor.add_page(pagina)
 
-        with open(nombre_archivo, "wb") as archivo:
-            escritor.write(archivo)
+            nombre_archivo=(
+                f"{carpeta_salida}/{nombre_base}_{numero:03}.pdf"
+            )
+
+            with open(nombre_archivo, "wb") as archivo:
+                escritor.write(archivo)
+
+        return True,"PDF separado correctamente"
+    
+    except Exception as error:
+        print(error)
+        return False,"No se puede procesar el PDF"
