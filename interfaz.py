@@ -1,5 +1,6 @@
 import customtkinter as ctk
 from tkinter import filedialog
+from pdf_utils import obtener_numero_paginas
 
 class App(ctk.CTk):
 
@@ -32,6 +33,13 @@ class App(ctk.CTk):
 
         boton.pack(pady=20)
 
+        self.estado_label = ctk.CTkLabel(
+            self,
+            text="Estado: esperando archivo..."
+        )
+
+        self.estado_label.pack(pady=20)
+
     def seleccionar_pdf(self):
 
         archivo= filedialog.askopenfilename(
@@ -46,3 +54,9 @@ class App(ctk.CTk):
             self.archivo_entry.delete(0, "end")
 
             self.archivo_entry.insert(0, archivo)
+
+            paginas=obtener_numero_paginas(archivo)
+
+            self.estado_label.configure(
+                text=f"El PDF tiene {paginas} paginas"
+            )
