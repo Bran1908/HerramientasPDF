@@ -22,13 +22,16 @@ def separar_pdf(ruta_pdf,carpeta_salida):
         os.makedirs(carpeta_salida)
 
     lector = PdfReader(ruta_pdf)
+    nombre_base = os.path.splitext(
+    os.path.basename(ruta_pdf)
+)[0]
 
     for numero,pagina in enumerate(lector.pages,start=1):
         escritor = PdfWriter()
         escritor.add_page(pagina)
 
         nombre_archivo=(
-            f"{carpeta_salida}/pagina_{numero:03}.pdf"
+            f"{carpeta_salida}/{nombre_base}_{numero:03}.pdf"
         )
 
         with open(nombre_archivo, "wb") as archivo:
