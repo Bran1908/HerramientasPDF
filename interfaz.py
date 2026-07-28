@@ -1,97 +1,72 @@
 import customtkinter as ctk
-from tkinter import filedialog
-from pdf_utils import (obtener_numero_paginas,separar_pdf,crear_carpeta_salida)
+import os
+
+from vistas.separar import VistaSeparar 
+from vistas.unir import VistaUnir
 
 class App(ctk.CTk):
 
     def __init__(self):
         super().__init__()
-        self.ruta_pdf= ""
+        import os
+        print(os.getcwd())
+        print(os.path.exists("recursos/icono_separador_pdf.ico"))
 
-        self.title("Separador de PDF")
-        self.geometry("600x400")
+        try:
+            self.iconbitmap("recursos/icono_separador_pdf.ico")
+            print("Icono cargado correctamente")
+        except Exception as e:
+            print(e)
+            
+        self.vista_actual= None
 
-        titulo= ctk.CTkLabel(
+        self.title("Herramientas PDF")
+        self.geometry("800x600")
+
+        title_principal = ctk.CTkLabel(
             self,
-            text="Separador de PDF",
-            font=("Arial", 24, "bold")
+            text="HERAMIENTAS PDF"
         )
+        title_principal.grid(row=0,pady=15)
+        self.grid_columnconfigure(0,weight=1)
+        self.grid_columnconfigure(1,weight=3)
+        self.grid_rowconfigure(1,weight=0)
 
-        titulo.pack(pady=40)
 
-        self.archivo_entry= ctk.CTkEntry(
-            self,
-            width=450
+        self.frame_menu = ctk.CTkFrame(
+            self
         )
+        self.frame_menu.grid(row=1,column=0)
 
-        self.archivo_entry.pack(pady=20)
 
-        boton= ctk.CTkButton(
-            self,
-            text="Buscar PDF",
-            command=self.seleccionar_pdf
+        self.frame_contenido = ctk.CTkFrame(
+            self
         )
+        self.frame_contenido.grid(row=1,column=1)
+        
 
-        boton.pack(pady=20)
-
-        boton_dividir = ctk.CTkButton(
-            self,
+        boton_dividir_main = ctk.CTkButton(
+            self.frame_menu,
             text="Dividir PDF",
-            command=self.dividir_pdf
+            command=lambda:self.mostrar_vista(VistaSeparar)
         )
+        boton_dividir_main.grid(row=2,column=0,pady=20)
 
-        boton_dividir.pack(pady=20)
 
-        self.estado_label = ctk.CTkLabel(
-            self,
-            text="Estado: esperando archivo..."
+
+        boton_unir_main = ctk.CTkButton(
+            self.frame_menu,
+            text="Unir PDF",
+            command=lambda:self.mostrar_vista(VistaUnir)
         )
+        boton_unir_main.grid(row=4,column=0,pady=20)
+        
 
-        self.estado_label.pack(pady=20)
+    def mostrar_vista(self,vista):
+        if self.vista_actual is not None:
+            self.vista_actual.destroy()
+        self.vista_actual = vista(self.frame_contenido)
+        self.vista_actual.pack(fill="both",expand=True)
 
-    def seleccionar_pdf(self):
-
-        archivo= filedialog.askopenfilename(
-            title="Seleccionar un PDF",
-            filetypes=[
-                ("Archivos PDF", "*.pdf")
-            ]
-        )
-
-        if archivo:
-            self.ruta_pdf = archivo
-
-            self.archivo_entry.delete(0, "end")
-
-            self.archivo_entry.insert(0, archivo)
-
-            paginas=obtener_numero_paginas(archivo)
-
-            self.estado_label.configure(
-                text=f"El PDF tiene {paginas} paginas"
-            )
-
-    def dividir_pdf(self):
-        print("Entrando a dividir PDF")
-
-        if self.ruta_pdf:
-
-            print("Ruta seleccionada:", self.ruta_pdf)
-
-            carpeta = crear_carpeta_salida(self.ruta_pdf)
-
-            resultado, mensaje = separar_pdf(
-                self.ruta_pdf,
-                carpeta
-            )
-
-            self.estado_label.configure(
-                text=mensaje
-            )
-
-        else:
-            print("No hay PDF seleccionado")
-
-            self.estado_label.configure(
-                text="Selecciona un PDF primero"
-            )
+        
+            

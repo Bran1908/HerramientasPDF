@@ -6,17 +6,23 @@ def obtener_numero_paginas(ruta_pdf):
     cantidad = len(lector.pages)
     return cantidad
 
-def crear_carpeta_salida(ruta_pdf):
+def crear_carpeta_salida(ruta_pdf,numero_inicial):
+    lector = PdfReader(ruta_pdf)
+    cantidad_paginas = len(lector.pages)
+    numero_final = (
+        numero_inicial + cantidad_paginas - 1
+    )
     carpeta = os.path.dirname(ruta_pdf)
     nombre_archivo = os.path.basename(ruta_pdf)
     nombre_sin_extension = os.path.splitext(nombre_archivo)[0]
+    nombre_con_numeracion = f"{nombre_sin_extension:03}_{numero_inicial:03}-{numero_final:03}"
     carpeta_salida = os.path.join(
         carpeta,
-        nombre_sin_extension
+        nombre_con_numeracion,
     )
     return carpeta_salida
 
-def separar_pdf(ruta_pdf,carpeta_salida):
+def separar_pdf(ruta_pdf,carpeta_salida,numero_inicial):
 
     try:
 
@@ -27,20 +33,25 @@ def separar_pdf(ruta_pdf,carpeta_salida):
         nombre_base = os.path.splitext(
         os.path.basename(ruta_pdf)
     )[0]
+        
+        numero_archivo = numero_inicial
 
-        for numero,pagina in enumerate(lector.pages,start=1):
+        for pagina in lector.pages:
             escritor = PdfWriter()
             escritor.add_page(pagina)
 
             nombre_archivo=(
-                f"{carpeta_salida}/{nombre_base}_{numero:03}.pdf"
+                f"{carpeta_salida}/{numero_archivo:03}_{nombre_base}.pdf"
             )
 
             with open(nombre_archivo, "wb") as archivo:
                 escritor.write(archivo)
+                
+            numero_archivo += 1
 
         return True,"PDF separado correctamente"
     
     except Exception as error:
         print(error)
         return False,"No se puede procesar el PDF"
+
