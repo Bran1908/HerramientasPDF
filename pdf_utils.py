@@ -1,4 +1,6 @@
+from csv import reader
 import os
+from tkinter import filedialog
 from pypdf import PdfReader,PdfWriter
 
 def obtener_numero_paginas(ruta_pdf):
@@ -55,3 +57,25 @@ def separar_pdf(ruta_pdf,carpeta_salida,numero_inicial):
         print(error)
         return False,"No se puede procesar el PDF"
 
+def unir_pdfs(lista_pdfs,ruta_salida):
+    try:
+        escritor = PdfWriter()
+        for ruta_pdf in lista_pdfs:
+            lector= PdfReader(ruta_pdf)
+            for paginas in lector.pages:
+                escritor.add_page(paginas)
+
+        with open(ruta_salida, "wb") as archivo_salida:
+            escritor.write(archivo_salida)
+            
+        os.startfile(ruta_salida)
+
+        return True,"PDF unido con exito."
+            
+    except Exception as error:
+            print(error)
+            return False,"No se puede unir el PDF"
+
+
+                
+            

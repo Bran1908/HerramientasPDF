@@ -21,13 +21,13 @@ class App(ctk.CTk):
         self.vista_actual= None
 
         self.title("Herramientas PDF")
-        self.geometry("800x600")
+        self.geometry("900x600")
 
-        title_principal = ctk.CTkLabel(
-            self,
-            text="HERAMIENTAS PDF"
-        )
-        title_principal.grid(row=0,pady=15)
+        #title_principal = ctk.CTkLabel(
+        #    self,
+        #    text="HERAMIENTAS PDF"
+        #)
+        #title_principal.grid(row=0,pady=15)
         self.grid_columnconfigure(0,weight=1)
         self.grid_columnconfigure(1,weight=3)
         self.grid_rowconfigure(1,weight=0)
@@ -47,7 +47,7 @@ class App(ctk.CTk):
 
         boton_dividir_main = ctk.CTkButton(
             self.frame_menu,
-            text="Dividir PDF",
+            text="Separar PDF",
             command=lambda:self.mostrar_vista(VistaSeparar)
         )
         boton_dividir_main.grid(row=2,column=0,pady=20)
@@ -68,5 +68,6 @@ class App(ctk.CTk):
         self.vista_actual = vista(self.frame_contenido)
         self.vista_actual.pack(fill="both",expand=True)
 
+    
         
             

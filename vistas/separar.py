@@ -93,9 +93,9 @@ class VistaSeparar(ctk.CTkFrame):
 
             paginas=obtener_numero_paginas(archivo)
 
-            self.estado_label.configure(
-                    text=f"El PDF tiene {paginas} paginas"
-                )
+        self.estado_label.configure(
+                text=f"El PDF tiene {paginas} paginas"
+            )
 
     def dividir_pdf(self):
 
@@ -147,3 +147,5 @@ class VistaSeparar(ctk.CTkFrame):
             self.estado_label.configure(
                 text="No hay carpeta para abrir"
             )
+
+    
