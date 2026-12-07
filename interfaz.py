@@ -21,7 +21,7 @@ class App(ctk.CTk):
         self.vista_actual= None
 
         self.title("Herramientas PDF")
-        self.geometry("900x600")
+        self.geometry("1000x600")
 
         #title_principal = ctk.CTkLabel(
         #    self,
@@ -36,13 +36,13 @@ class App(ctk.CTk):
         self.frame_menu = ctk.CTkFrame(
             self
         )
-        self.frame_menu.grid(row=1,column=0)
+        self.frame_menu.grid(row=1,column=0,sticky="nsew",padx=10,pady=10)
 
 
         self.frame_contenido = ctk.CTkFrame(
             self
         )
-        self.frame_contenido.grid(row=1,column=1)
+        self.frame_contenido.grid(row=1,column=1,sticky="nsew",padx=10,pady=10)
         
 
         boton_dividir_main = ctk.CTkButton(
@@ -50,7 +50,7 @@ class App(ctk.CTk):
             text="Separar PDF",
             command=lambda:self.mostrar_vista(VistaSeparar)
         )
-        boton_dividir_main.grid(row=2,column=0,pady=20)
+        boton_dividir_main.grid(row=2,column=0,pady=30,padx=50)
 
 
 
@@ -59,7 +59,7 @@ class App(ctk.CTk):
             text="Unir PDF",
             command=lambda:self.mostrar_vista(VistaUnir)
         )
-        boton_unir_main.grid(row=4,column=0,pady=20)
+        boton_unir_main.grid(row=4,column=0,pady=30,padx=50)
         
 
     def mostrar_vista(self,vista):

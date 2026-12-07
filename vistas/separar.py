@@ -25,7 +25,7 @@ class VistaSeparar(ctk.CTkFrame):
     #PAGINAS COMIENZAN EN...
         numero_label = ctk.CTkLabel(
             self,
-            text="Comenzar numeracion en:"
+            text="Numeracion Inicial del nombre del archivo:"
         )
         numero_label.pack(pady=20) 
 

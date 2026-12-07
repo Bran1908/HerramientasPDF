@@ -1,7 +1,7 @@
 import os
 import threading
 from tkinter import filedialog
-from pdf_utils import unir_pdfs
+from pdf_utils import obtener_numero_paginas, unir_pdfs
 
 import customtkinter as ctk
 
@@ -11,6 +11,7 @@ class VistaUnir(ctk.CTkFrame):
         super().__init__(master)
 
         self.lista_pdfs = [] 
+        self.lista_paginas = []
 
         titulo=ctk.CTkLabel(
             self,
@@ -28,7 +29,7 @@ class VistaUnir(ctk.CTkFrame):
             )
         boton_buscar.pack(pady=20)
 
-        self.frame_lista = ctk.CTkFrame(
+        self.frame_lista = ctk.CTkScrollableFrame(
             self,
         )
         self.frame_lista.pack(
@@ -66,7 +67,12 @@ class VistaUnir(ctk.CTkFrame):
                 estado =f"El archivo {os.path.basename(ruta)} ya se encuentra agregado"
             else:
                 self.lista_pdfs.append(ruta)
+                paginas=obtener_numero_paginas(ruta)
                 estado= f"{len(self.lista_pdfs)} elementos seleccionados"
+                for numero in range(paginas):
+                    self.lista_paginas.append((ruta,numero))
+                #self.lista_paginas.append(paginas)
+                
         self.mostrar_lista()
         self.estado_label.configure(
                             text= estado
@@ -76,8 +82,9 @@ class VistaUnir(ctk.CTkFrame):
         for each in self.frame_lista.winfo_children():
             each.destroy()
 
-        for each in self.lista_pdfs:
-            ruta = os.path.basename(each)
+        for each in self.lista_paginas:
+            ruta = os.path.basename(each[0])
+            pagina = each[1]
 
             ruta_frame = ctk.CTkFrame(
                 self.frame_lista
@@ -85,6 +92,7 @@ class VistaUnir(ctk.CTkFrame):
 
             ruta_frame.pack(
                 fill="x",
+                expand=True,
                 pady=5
             )
 
@@ -92,22 +100,24 @@ class VistaUnir(ctk.CTkFrame):
 
             ruta_label = ctk.CTkLabel(
                 ruta_frame,
-                text=ruta
+                text=f"{ruta}, página: {pagina + 1}"
             )
-            ruta_label.grid(row=0, column=0, sticky="w")
+            ruta_label.grid(row=0, column=0, sticky="w",padx=5)
 
 
             boton_eliminar = ctk.CTkButton(
                 ruta_frame,
                 text="Borrar",
-                command=lambda ruta=each: self.eliminar_pdf(ruta)
+                width=50,
+                command=lambda elemento=each: self.eliminar_pdf(elemento)
             )
             boton_eliminar.grid(row=0, column=1,padx=2)
 
             boton_subir = ctk.CTkButton(
                 ruta_frame,
                 text="Subir",
-                command=lambda ruta=each: self.subir_pdf(ruta)
+                width=50,
+                command=lambda elemento=each: self.subir_pdf(elemento)
 
             )
             boton_subir.grid(row=0,column=2,padx=2)
@@ -115,40 +125,41 @@ class VistaUnir(ctk.CTkFrame):
             boton_bajar = ctk.CTkButton(
                 ruta_frame,
                 text="Bajar",
-                command=lambda ruta=each: self.bajar_pdf(ruta)
+                width=50,
+                command=lambda elemento=each: self.bajar_pdf(elemento)
             )
             boton_bajar.grid(row=0,column=3,padx=2)
 
-    def eliminar_pdf(self,ruta):
-        if ruta in self.lista_pdfs:
-            self.lista_pdfs.remove(ruta)
+    def eliminar_pdf(self,elemento):
+        if elemento in self.lista_paginas:
+            self.lista_paginas.remove(elemento)
             self.mostrar_lista()
 
-    def subir_pdf(self,ruta):
-        if ruta in self.lista_pdfs:
-            indice = self.lista_pdfs.index(ruta)
-            if indice >0:
-                self.lista_pdfs[indice],self.lista_pdfs[indice-1] = self.lista_pdfs[indice-1],self.lista_pdfs[indice]
+    def subir_pdf(self,elemento):
+        if elemento in self.lista_paginas:
+            indice = self.lista_paginas.index(elemento)
+            if indice > 0:
+                self.lista_paginas[indice], self.lista_paginas[indice - 1] = self.lista_paginas[indice - 1], self.lista_paginas[indice]
                 self.mostrar_lista()
             else:
                 self.estado_label.configure(
                                             text= "El archivo se encuentra hasta arriba"
                                         )
 
-    def bajar_pdf(self,ruta):
-            if ruta in self.lista_pdfs:
-                indice = self.lista_pdfs.index(ruta)
-                maximo = len(self.lista_pdfs)-1
-                if indice < maximo:
-                    self.lista_pdfs[indice],self.lista_pdfs[indice+1] = self.lista_pdfs[indice+1],self.lista_pdfs[indice]
-                    self.mostrar_lista()
-                else:
-                    self.estado_label.configure(
-                                                text= "El archivo se encuentra hasta abajo"
+    def bajar_pdf(self,elemento):
+        if elemento in self.lista_paginas:
+            indice = self.lista_paginas.index(elemento)
+            maximo = len(self.lista_paginas)-1
+            if indice < maximo:
+                self.lista_paginas[indice],self.lista_paginas[indice+1] = self.lista_paginas[indice+1],self.lista_paginas[indice]
+                self.mostrar_lista()
+            else:
+                self.estado_label.configure(
+                        text= "El archivo se encuentra hasta abajo"
                     )
 
     def unir_pdf(self):
-        if self.lista_pdfs:
+        if self.lista_paginas:
             ruta_salida = filedialog.asksaveasfilename(
                 title="Guardar PDF",
                 defaultextension=".pdf",
@@ -157,7 +168,7 @@ class VistaUnir(ctk.CTkFrame):
                 ]
             )
             if ruta_salida:
-                if ruta_salida in self.lista_pdfs:
+                if ruta_salida in self.lista_paginas:
 
                     self.estado_label.configure(
                         text= "Es el mismo nombre que un archivo seleccionado"
@@ -174,7 +185,7 @@ class VistaUnir(ctk.CTkFrame):
 
     def ejecutar_union(self):
         resultado,mensaje = unir_pdfs(
-                    self.lista_pdfs,
+                    self.lista_paginas,
                     self.ruta_salida
                 )
 

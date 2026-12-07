@@ -7,4 +7,4 @@ if __name__=='__main__':
     app = App()
     print("Mostrando Ventana")
     app.mainloop()
-    print("Programa terminado")
+    print("Programa terminado") 

@@ -57,13 +57,13 @@ def separar_pdf(ruta_pdf,carpeta_salida,numero_inicial):
         print(error)
         return False,"No se puede procesar el PDF"
 
-def unir_pdfs(lista_pdfs,ruta_salida):
+def unir_pdfs(lista_paginas,ruta_salida):
     try:
         escritor = PdfWriter()
-        for ruta_pdf in lista_pdfs:
+        for ruta_pdf,numero_pagina in lista_paginas:
             lector= PdfReader(ruta_pdf)
-            for paginas in lector.pages:
-                escritor.add_page(paginas)
+            paginas = lector.pages[numero_pagina]
+            escritor.add_page(paginas)
 
         with open(ruta_salida, "wb") as archivo_salida:
             escritor.write(archivo_salida)
